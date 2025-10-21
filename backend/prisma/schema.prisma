@@ -1,0 +1,91 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid()) @db.Uuid
+  username  String?
+  password  String
+  email     String   @unique
+
+  createdAt DateTime @map("created_at") @default(now())
+  updatedAt DateTime @map("updated_at") @updatedAt
+
+  // relations
+  orders    Order[]
+
+  @@map("users")
+}
+
+model Genre {
+  id        String    @id @default(uuid()) @db.Uuid
+  name      String    @unique
+
+  createdAt DateTime  @map("created_at") @default(now())
+  updatedAt DateTime  @map("updated_at") @updatedAt
+  deletedAt DateTime? @map("deleted_at")
+
+  // relations
+  books     Book[]
+
+  @@map("genres")
+}
+
+model Book {
+  id              String    @id @default(uuid()) @db.Uuid
+  title           String    @unique
+  writer          String
+  publisher       String
+  publicationYear Int       @map("publication_year")
+  description     String?
+  price           Decimal   @db.Decimal(10, 2)
+  stockQuantity   Int       @map("stock_quantity")
+
+  genreId         String    @map("genre_id") @db.Uuid
+  genre           Genre     @relation(fields: [genreId], references: [id])
+
+  createdAt       DateTime  @map("created_at") @default(now())
+  updatedAt       DateTime  @map("updated_at") @updatedAt
+  deletedAt       DateTime? @map("deleted_at")
+
+  // relations
+  orderItems      OrderItem[]
+
+  @@map("books")
+}
+
+model Order {
+  id        String      @id @default(uuid()) @db.Uuid
+
+  userId    String      @map("user_id") @db.Uuid
+  user      User        @relation(fields: [userId], references: [id])
+
+  createdAt DateTime    @map("created_at") @default(now())
+  updatedAt DateTime    @map("updated_at") @updatedAt
+
+  // relations
+  items     OrderItem[]
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id        String   @id @default(uuid()) @db.Uuid
+  quantity  Int
+
+  orderId   String   @map("order_id") @db.Uuid
+  order     Order    @relation(fields: [orderId], references: [id])
+
+  bookId    String   @map("book_id") @db.Uuid
+  book      Book     @relation(fields: [bookId], references: [id])
+
+  createdAt DateTime @map("created_at") @default(now())
+  updatedAt DateTime @map("updated_at") @updatedAt
+
+  @@map("order_items")
+}
