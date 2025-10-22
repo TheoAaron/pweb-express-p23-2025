@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import * as AuthService from "../services/auth.service";
+import * as AuthService from "../services/authservice";
 import { AuthenticatedRequest } from "../middlewares/auth";
 
 export async function register(req: Request, res: Response) {

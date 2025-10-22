@@ -3,7 +3,10 @@ import dotenv from "dotenv";
 import path from "path";
 // load env from backend/.env explicitly
 dotenv.config({ path: path.join(__dirname, ".env") });
-import authRouter from "./routers/auth.router";
+import authRouter from "./routers/authrouter";
+import booksRouter from "./routers/booksrouter";
+import genresRouter from "./routers/genresrouter";
+import transactionsRouter from "./routers/transactionsrouter";
 
 const app = express();
 
@@ -16,6 +19,15 @@ app.get("/", (_, response) => {
 
 // auth endpoints
 app.use("/auth", authRouter);
+
+// books endpoints
+app.use("/books", booksRouter);
+
+// genres endpoints
+app.use("/genre", genresRouter);
+
+// transactions endpoints
+app.use("/transactions", transactionsRouter);
 
 const PORT = Number(process.env.PORT ?? 4000);
 app.listen(PORT, () => {
